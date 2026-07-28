@@ -158,8 +158,7 @@
     display:flex; gap:14px; align-items:center; padding:14px 18px; margin-top:4px;
     background:var(--good-soft); border:1px solid var(--good); border-radius:10px; font-size:13.5px;
   }
-  .resolved b{font-family:"Iowan Old Style",Georgia,serif; font-size:16px; color:var(--good);}
-  .resolved span{color:var(--ink-muted);}
+  .resolved b{font-family:"Iowan Old Style",Georgia,serif; font-size:16px; color:var(--good);}n  .resolved span{color:var(--ink-muted);}
 
   /* ---------- Legend / footer ---------- */
   .legend{
@@ -174,7 +173,7 @@
   }
 
   @media (max-width:860px){
-    .stats{grid-template-columns:repeat(2,1fr);}
+    .stats{grid-template-columns:repeat(2,1fr);} 
     .masthead{flex-direction:column; align-items:flex-start;}
     .meta-block{text-align:left;}
     .bar-row{grid-template-columns:130px 1fr 48px;}
@@ -189,7 +188,7 @@
     <div>
       <p class="eyebrow">Auditoría de calidad de datos</p>
       <h1>Catálogo de materiales e inventario de existencias</h1>
-      <p>Resultado de la sanitización columna por columna de los dos archivos de origen. Lo corregible automáticamente ya se aplicó; lo que aparece aquí en ámbar es <b style="color:var(--warn)">desviación real</b> que ningún script puede resolver sin inventar un dato — requiere una decisión de negocio o el dato correcto de SAP.</p>
+      <p>Resultado de la sanitización columna por columna de los dos archivos de origen. Lo corregible automáticamente ya se aplicó; lo que aparece aquí en ámbar es <b style="color:var(--war[...]
     </div>
     <div class="meta-block">
       <div><b>Fecha de corte</b> · 27 jul 2026</div>
@@ -265,7 +264,7 @@
 
       <div class="resolved">
         <b>57</b>
-        <span>filas duplicadas exactas (mismo material + almacén + lote + fecha) — se marcaron en rojo en el archivo corregido, no en ámbar: no son una desviación de negocio, son un duplicado técnico ya identificado y listo para depurar.</span>
+        <span>filas duplicadas exactas (mismo material + almacén + lote + fecha) — se marcaron en rojo en el archivo corregido, no en ámbar: no son una desviación de negocio, son un duplicad[...]
       </div>
     </div>
   </div>
@@ -277,7 +276,7 @@
   </div>
 
   <div class="foot">
-    Metodología: cada columna se revisó buscando vacíos, tipo de dato incorrecto, valores extremos y errores de captura. Las correcciones puramente mecánicas (acentos, mayúsculas, separador decimal, símbolos de %, formato de fecha) se aplicaron y se marcaron en rojo dentro de los archivos <em>_corregido.xlsx</em>. Todo lo que aquí se muestra en ámbar se dejó intacto porque corregirlo exigía suponer un dato — pólizas, precios o fechas reales — que no está disponible en los archivos de origen.
+    Metodología: cada columna se revisó buscando vacíos, tipo de dato incorrecto, valores extremos y errores de captura. Las correcciones puramente mecánicas (acentos, mayúsculas, separador decimal, formato) se aplicaron automáticamente; las demás filas se dejaron para revisión manual.
   </div>
 
 </div>
@@ -286,20 +285,20 @@
 (function(){
   const catalogo = [
     {label:"Fecha de última compra futura", value:259, reason:"La fecha registrada es posterior a hoy (27 jul 2026); una compra no puede ocurrir en el futuro. Se necesita la fecha real de SAP.", tag:"warn"},
-    {label:"Colisión de SKU (2 productos, 1 código)", value:24, reason:"12 códigos SKU tienen dos productos distintos cargados debajo — hay que asignar un código nuevo a uno de los dos, decisión que no puede tomar un script.", tag:"crit"},
-    {label:"Código de barras (EAN13) sin precisión", value:20, reason:"El valor ya se guardó truncado en notación científica antes de esta auditoría; los dígitos reales se perdieron y solo se recuperan reimportando desde el sistema origen.", tag:"warn"},
+    {label:"Colisión de SKU (2 productos, 1 código)", value:24, reason:"12 códigos SKU tienen dos productos distintos cargados — hay que asignar un código nuevo a uno de los dos.", tag:"crit"},
+    {label:"Código de barras (EAN13) sin precisión", value:20, reason:"El valor se guardó truncado (notación científica) y se perdieron dígitos; requiere revisar el origen para recuperar el EAN completo.", tag:"crit"},
     {label:"Precio de venta ilegible", value:15, reason:"Contiene texto como “N/D”, “consultar” o “aprox 500” en vez de un número: no hay precio que convertir.", tag:"warn"},
-    {label:"Precio de venta fuera de rango", value:15, reason:"Valores centinela muy por encima de lo razonable para una autoparte (uno de más de $9,999 millones); parece un error de captura, no el precio real.", tag:"warn"},
-    {label:"Peso fuera de rango (≥40,000 kg)", value:9, reason:"Nueve materiales muestran pesos de hasta 250,000 kg — imposible para una autoparte; probablemente un valor de relleno mal capturado.", tag:"warn"},
-    {label:"Reciclable ambiguo (“-”)", value:3, reason:"El valor no permite inferir si es Sí o No sin preguntar.", tag:"warn"},
+    {label:"Precio de venta fuera de rango", value:15, reason:"Valores centinela muy por encima de lo razonable para una autoparte; parece un error de captura.", tag:"warn"},
+    {label:"Peso fuera de rango (≥40,000 kg)", value:9, reason:"Nueve materiales muestran pesos imposibles para una autoparte; probablemente valor de relleno mal capturado.", tag:"warn"},
+    {label:"Reciclable ambiguo (“-”)", value:3, reason:"El valor '-' no permite inferir si es Sí o No sin consultar al negocio.", tag:"warn"}
   ];
   const inventario = [
-    {label:"SKU legado “ZZ” sin ficha", value:511, reason:"La descripción es un genérico “Material legado sin ficha”; no hay forma de saber qué producto es sin el maestro original.", tag:"warn"},
-    {label:"SKU descontinuado (código numérico)", value:367, reason:"No sigue el formato SKU-XXNNNNN y su descripción es “MAT DESCONTINUADO” — masterdata rota, no un dato que se pueda reconstruir.", tag:"warn"},
-    {label:"Existencias negativas", value:203, reason:"La cantidad en libre utilización llega a -40 unidades — stock físicamente imposible; se necesita el ajuste real de SAP, no un valor supuesto.", tag:"warn"},
-    {label:"Descripción de material vacía", value:83, reason:"No hay texto que normalizar ni de dónde inferirlo.", tag:"warn"},
-    {label:"SKU huérfano (sin registro en catálogo)", value:39, reason:"7 códigos con formato normal (no ZZ ni descontinuado) simplemente no existen en el catálogo maestro.", tag:"warn"},
-    {label:"SKU-EL01852: unidad y precio incoherentes", value:6, reason:"Un sensor de oxígeno valuado en $27,776 por “Galón” — un sensor no se mide en galones; sugiere error de captura de precio o de unidad.", tag:"warn"},
+    {label:"SKU legado “ZZ” sin ficha", value:511, reason:"Descripción genérica “Material legado sin ficha”; no hay forma de identificar qué producto es sin el maestro original.", tag:"warn"},
+    {label:"SKU descontinuado (código numérico)", value:367, reason:"No sigue el formato estándar SKU-XXNNNNN y figura como 'MAT DESCONTINUADO' — requiere restaurar o mapear a maestro.", tag:"warn"},
+    {label:"Existencias negativas", value:203, reason:"La cantidad en libre utilización llega a -40 unidades — se necesita el ajuste real en SAP, no suposiciones.", tag:"warn"},
+    {label:"Descripción de material vacía", value:83, reason:"No hay texto que normalizar ni fuente para inferir la descripción; se requiere completar desde master data.", tag:"warn"},
+    {label:"SKU huérfano (sin registro en catálogo)", value:39, reason:"Códigos con formato correcto que no existen en el catálogo maestro; posiblemente sincronización fallida.", tag:"warn"},
+    {label:"SKU-EL01852: unidad y precio incoherentes", value:6, reason:"Producto valorado como 'Galón' pero es un sensor; sugiere error de captura en unidad o precio.", tag:"crit"}
   ];
 
   function renderChart(containerId, data){
