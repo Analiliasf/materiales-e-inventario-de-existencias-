@@ -1,0 +1,339 @@
+<title>Auditoría de calidad de datos — Catálogo e Inventario RADEC</title>
+<style>
+  :root{
+    --bg:#EEF1F0; --surface:#FFFFFF; --surface-2:#F5F7F6;
+    --ink:#1B2B2C; --ink-muted:#52625F; --ink-faint:#7C8B88;
+    --accent:#1F5C66; --accent-soft:#DCE8E6; --accent-strong:#12414A;
+    --warn:#B9740F; --warn-soft:#FBE9CE; --warn-line:#E0A94A;
+    --good:#3C7A5D; --good-soft:#DCEEE3;
+    --crit:#A23B3B; --crit-soft:#F4DEDC;
+    --border:#DBE2DF; --border-soft:#E7ECEA;
+    --shadow: 0 1px 2px rgba(18,40,45,.06), 0 6px 20px -8px rgba(18,40,45,.12);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#101819; --surface:#172224; --surface-2:#1D2A2C;
+      --ink:#EAF1EF; --ink-muted:#9FB3AE; --ink-faint:#728480;
+      --accent:#7BC2CB; --accent-soft:#1E3A3D; --accent-strong:#A8DEE4;
+      --warn:#E7AE5E; --warn-soft:#3A2C15; --warn-line:#8A5F22;
+      --good:#7FCBA0; --good-soft:#16302A;
+      --crit:#E38585; --crit-soft:#3A1E1E;
+      --border:#28393C; --border-soft:#1F2E30;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px -12px rgba(0,0,0,.5);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#101819; --surface:#172224; --surface-2:#1D2A2C;
+    --ink:#EAF1EF; --ink-muted:#9FB3AE; --ink-faint:#728480;
+    --accent:#7BC2CB; --accent-soft:#1E3A3D; --accent-strong:#A8DEE4;
+    --warn:#E7AE5E; --warn-soft:#3A2C15; --warn-line:#8A5F22;
+    --good:#7FCBA0; --good-soft:#16302A;
+    --crit:#E38585; --crit-soft:#3A1E1E;
+    --border:#28393C; --border-soft:#1F2E30;
+  }
+  :root[data-theme="light"]{
+    --bg:#EEF1F0; --surface:#FFFFFF; --surface-2:#F5F7F6;
+    --ink:#1B2B2C; --ink-muted:#52625F; --ink-faint:#7C8B88;
+    --accent:#1F5C66; --accent-soft:#DCE8E6; --accent-strong:#12414A;
+    --warn:#B9740F; --warn-soft:#FBE9CE; --warn-line:#E0A94A;
+    --good:#3C7A5D; --good-soft:#DCEEE3;
+    --crit:#A23B3B; --crit-soft:#F4DEDC;
+    --border:#DBE2DF; --border-soft:#E7ECEA;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Segoe UI","Segoe UI Regular",system-ui,-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{
+    font-family:"Iowan Old Style","Palatino Linotype","Book Antiqua",Georgia,serif;
+    text-wrap:balance; letter-spacing:.01em; color:var(--ink);
+  }
+  .tab{font-variant-numeric:tabular-nums;}
+
+  .wrap{max-width:1180px;margin:0 auto;padding:40px 28px 80px;}
+
+  /* ---------- Masthead ---------- */
+  .masthead{
+    display:flex; flex-wrap:wrap; gap:24px; justify-content:space-between; align-items:flex-end;
+    border-bottom:1px solid var(--border); padding-bottom:24px; margin-bottom:32px;
+  }
+  .masthead .eyebrow{
+    text-transform:uppercase; letter-spacing:.14em; font-size:11.5px; font-weight:600;
+    color:var(--accent); margin:0 0 8px;
+  }
+  .masthead h1{font-size:32px; margin:0 0 6px; font-weight:600; line-height:1.15;}
+  .masthead p{margin:0; color:var(--ink-muted); font-size:14.5px; max-width:56ch;}
+  .meta-block{
+    text-align:right; font-size:13px; color:var(--ink-muted); line-height:1.7;
+  }
+  .meta-block b{color:var(--ink); font-weight:600;}
+
+  /* ---------- Stat strip ---------- */
+  .stats{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:40px;
+  }
+  .stat{
+    background:var(--surface); border:1px solid var(--border); border-radius:10px;
+    padding:18px 20px; box-shadow:var(--shadow);
+    display:flex; flex-direction:column; gap:6px;
+  }
+  .stat .label{font-size:12px; color:var(--ink-muted); text-transform:uppercase; letter-spacing:.06em;}
+  .stat .value{font-size:30px; font-weight:600; line-height:1; font-family:"Iowan Old Style",Georgia,serif;}
+  .stat .sub{font-size:12.5px; color:var(--ink-faint);}
+  .stat.warn .value{color:var(--warn);}
+  .stat.good .value{color:var(--good);}
+
+  /* ---------- Section ---------- */
+  .section{margin-bottom:52px;}
+  .section-head{
+    display:flex; align-items:baseline; justify-content:space-between; gap:16px;
+    margin-bottom:18px; flex-wrap:wrap;
+  }
+  .section-head h2{font-size:22px; margin:0; font-weight:600;}
+  .section-head .count-pill{
+    font-size:13px; font-weight:600; color:var(--warn); background:var(--warn-soft);
+    border:1px solid var(--warn-line); border-radius:999px; padding:4px 12px;
+    font-variant-numeric:tabular-nums;
+  }
+  .section-head .scope{font-size:13px; color:var(--ink-muted);}
+
+  .panel{
+    background:var(--surface); border:1px solid var(--border); border-radius:14px;
+    box-shadow:var(--shadow); padding:26px 26px 8px;
+  }
+
+  /* ---------- Bar chart ---------- */
+  .chart{display:flex; flex-direction:column; gap:2px; margin-bottom:22px;}
+  .bar-row{
+    position:relative; display:grid; grid-template-columns:230px 1fr 64px;
+    align-items:center; gap:14px; padding:9px 4px; border-radius:8px;
+  }
+  .bar-row:hover{background:var(--surface-2);}
+  .bar-row .rlabel{font-size:13.5px; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .bar-track{
+    position:relative; height:16px; background:var(--surface-2); border-radius:5px; overflow:visible;
+    border:1px solid var(--border-soft);
+  }
+  .bar-fill{
+    position:absolute; left:0; top:0; bottom:0; border-radius:4px;
+    background:linear-gradient(90deg, var(--warn) 0%, var(--warn-line) 100%);
+    min-width:6px;
+  }
+  .bar-row .rvalue{font-size:13.5px; font-weight:600; text-align:right; font-variant-numeric:tabular-nums; color:var(--warn);}
+
+  .tooltip{
+    position:absolute; left:230px; top:-6px; transform:translateY(-100%);
+    background:var(--ink); color:var(--bg); font-size:12px; line-height:1.45;
+    padding:9px 12px; border-radius:8px; max-width:320px; box-shadow:var(--shadow);
+    opacity:0; pointer-events:none; transition:opacity .12s ease; z-index:5;
+  }
+  .bar-row:hover .tooltip{opacity:1;}
+
+  /* ---------- Table ---------- */
+  .table-scroll{overflow-x:auto; margin:0 -4px 18px;}
+  table{width:100%; border-collapse:collapse; font-size:13.5px;}
+  thead th{
+    text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.06em;
+    color:var(--ink-muted); font-weight:600; padding:8px 14px; border-bottom:1px solid var(--border);
+    white-space:nowrap;
+  }
+  tbody td{padding:11px 14px; border-bottom:1px solid var(--border-soft); vertical-align:top;}
+  tbody tr:last-child td{border-bottom:none;}
+  td.num{text-align:right; font-variant-numeric:tabular-nums; font-weight:600; white-space:nowrap;}
+  td.reason{color:var(--ink-muted); font-size:13px; max-width:420px;}
+  .badge{
+    display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:600;
+    padding:3px 9px; border-radius:999px; white-space:nowrap;
+  }
+  .badge.warn{color:var(--warn); background:var(--warn-soft); border:1px solid var(--warn-line);}
+  .badge.crit{color:var(--crit); background:var(--crit-soft); border:1px solid var(--crit);}
+  .badge::before{content:""; width:6px; height:6px; border-radius:50%; background:currentColor;}
+
+  /* ---------- Resolved strip ---------- */
+  .resolved{
+    display:flex; gap:14px; align-items:center; padding:14px 18px; margin-top:4px;
+    background:var(--good-soft); border:1px solid var(--good); border-radius:10px; font-size:13.5px;
+  }
+  .resolved b{font-family:"Iowan Old Style",Georgia,serif; font-size:16px; color:var(--good);}
+  .resolved span{color:var(--ink-muted);}
+
+  /* ---------- Legend / footer ---------- */
+  .legend{
+    display:flex; gap:22px; flex-wrap:wrap; font-size:13px; color:var(--ink-muted);
+    padding:18px 0; border-top:1px solid var(--border); margin-top:8px;
+  }
+  .legend .item{display:flex; align-items:center; gap:8px;}
+  .legend .swatch{width:11px; height:11px; border-radius:3px; display:inline-block;}
+  .foot{
+    margin-top:36px; padding-top:22px; border-top:1px solid var(--border);
+    font-size:12.5px; color:var(--ink-faint); line-height:1.7;
+  }
+
+  @media (max-width:860px){
+    .stats{grid-template-columns:repeat(2,1fr);}
+    .masthead{flex-direction:column; align-items:flex-start;}
+    .meta-block{text-align:left;}
+    .bar-row{grid-template-columns:130px 1fr 48px;}
+    .bar-row .rlabel{white-space:normal;}
+    .tooltip{left:130px;}
+  }
+</style>
+
+<div class="wrap">
+
+  <div class="masthead">
+    <div>
+      <p class="eyebrow">Auditoría de calidad de datos</p>
+      <h1>Catálogo de materiales e inventario de existencias</h1>
+      <p>Resultado de la sanitización columna por columna de los dos archivos de origen. Lo corregible automáticamente ya se aplicó; lo que aparece aquí en ámbar es <b style="color:var(--warn)">desviación real</b> que ningún script puede resolver sin inventar un dato — requiere una decisión de negocio o el dato correcto de SAP.</p>
+    </div>
+    <div class="meta-block">
+      <div><b>Fecha de corte</b> · 27 jul 2026</div>
+      <div><b>Archivos</b> · catalogo_materiales_ce · inventario_existencias_SAP</div>
+      <div><b>Alcance</b> · 12,004 registros revisados</div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="label">Registros auditados</div>
+      <div class="value tab">12,004</div>
+      <div class="sub">2,300 materiales · 9,704 filas de existencias</div>
+    </div>
+    <div class="stat warn">
+      <div class="label">Con desviación señalada</div>
+      <div class="value tab">1,523</div>
+      <div class="sub">336 en catálogo · 1,187 en inventario</div>
+    </div>
+    <div class="stat">
+      <div class="label">Tasa de desviación</div>
+      <div class="value tab">12.7%</div>
+      <div class="sub">14.6% catálogo · 12.2% inventario</div>
+    </div>
+    <div class="stat good">
+      <div class="label">Corregido automáticamente</div>
+      <div class="value tab">~4,100</div>
+      <div class="sub">celdas normalizadas sin intervención manual</div>
+    </div>
+  </div>
+
+  <!-- ================= CATALOGO ================= -->
+  <div class="section">
+    <div class="section-head">
+      <h2>Catálogo de materiales</h2>
+      <span class="scope">2,300 materiales</span>
+      <span class="count-pill">336 con desviación · 14.6%</span>
+    </div>
+
+    <div class="panel">
+      <div class="chart" id="chart-catalogo"></div>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th>Hallazgo</th><th>Estado</th><th class="num">Filas</th><th>Por qué no se corrigió solo</th></tr>
+          </thead>
+          <tbody id="tabla-catalogo"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= INVENTARIO ================= -->
+  <div class="section">
+    <div class="section-head">
+      <h2>Inventario de existencias (SAP)</h2>
+      <span class="scope">9,704 filas · fotos mensuales ene–jun 2025</span>
+      <span class="count-pill">1,187 con desviación · 12.2%</span>
+    </div>
+
+    <div class="panel">
+      <div class="chart" id="chart-inventario"></div>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th>Hallazgo</th><th>Estado</th><th class="num">Filas</th><th>Por qué no se corrigió solo</th></tr>
+          </thead>
+          <tbody id="tabla-inventario"></tbody>
+        </table>
+      </div>
+
+      <div class="resolved">
+        <b>57</b>
+        <span>filas duplicadas exactas (mismo material + almacén + lote + fecha) — se marcaron en rojo en el archivo corregido, no en ámbar: no son una desviación de negocio, son un duplicado técnico ya identificado y listo para depurar.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span class="item"><span class="swatch" style="background:var(--warn)"></span>Desviación — requiere el dato real o una decisión de negocio</span>
+    <span class="item"><span class="swatch" style="background:var(--good)"></span>Corregido automáticamente (formato, no dato)</span>
+    <span class="item"><span class="swatch" style="background:var(--crit)"></span>Colisión de identificador (dos productos, un mismo código)</span>
+  </div>
+
+  <div class="foot">
+    Metodología: cada columna se revisó buscando vacíos, tipo de dato incorrecto, valores extremos y errores de captura. Las correcciones puramente mecánicas (acentos, mayúsculas, separador decimal, símbolos de %, formato de fecha) se aplicaron y se marcaron en rojo dentro de los archivos <em>_corregido.xlsx</em>. Todo lo que aquí se muestra en ámbar se dejó intacto porque corregirlo exigía suponer un dato — pólizas, precios o fechas reales — que no está disponible en los archivos de origen.
+  </div>
+
+</div>
+
+<script>
+(function(){
+  const catalogo = [
+    {label:"Fecha de última compra futura", value:259, reason:"La fecha registrada es posterior a hoy (27 jul 2026); una compra no puede ocurrir en el futuro. Se necesita la fecha real de SAP.", tag:"warn"},
+    {label:"Colisión de SKU (2 productos, 1 código)", value:24, reason:"12 códigos SKU tienen dos productos distintos cargados debajo — hay que asignar un código nuevo a uno de los dos, decisión que no puede tomar un script.", tag:"crit"},
+    {label:"Código de barras (EAN13) sin precisión", value:20, reason:"El valor ya se guardó truncado en notación científica antes de esta auditoría; los dígitos reales se perdieron y solo se recuperan reimportando desde el sistema origen.", tag:"warn"},
+    {label:"Precio de venta ilegible", value:15, reason:"Contiene texto como “N/D”, “consultar” o “aprox 500” en vez de un número: no hay precio que convertir.", tag:"warn"},
+    {label:"Precio de venta fuera de rango", value:15, reason:"Valores centinela muy por encima de lo razonable para una autoparte (uno de más de $9,999 millones); parece un error de captura, no el precio real.", tag:"warn"},
+    {label:"Peso fuera de rango (≥40,000 kg)", value:9, reason:"Nueve materiales muestran pesos de hasta 250,000 kg — imposible para una autoparte; probablemente un valor de relleno mal capturado.", tag:"warn"},
+    {label:"Reciclable ambiguo (“-”)", value:3, reason:"El valor no permite inferir si es Sí o No sin preguntar.", tag:"warn"},
+  ];
+  const inventario = [
+    {label:"SKU legado “ZZ” sin ficha", value:511, reason:"La descripción es un genérico “Material legado sin ficha”; no hay forma de saber qué producto es sin el maestro original.", tag:"warn"},
+    {label:"SKU descontinuado (código numérico)", value:367, reason:"No sigue el formato SKU-XXNNNNN y su descripción es “MAT DESCONTINUADO” — masterdata rota, no un dato que se pueda reconstruir.", tag:"warn"},
+    {label:"Existencias negativas", value:203, reason:"La cantidad en libre utilización llega a -40 unidades — stock físicamente imposible; se necesita el ajuste real de SAP, no un valor supuesto.", tag:"warn"},
+    {label:"Descripción de material vacía", value:83, reason:"No hay texto que normalizar ni de dónde inferirlo.", tag:"warn"},
+    {label:"SKU huérfano (sin registro en catálogo)", value:39, reason:"7 códigos con formato normal (no ZZ ni descontinuado) simplemente no existen en el catálogo maestro.", tag:"warn"},
+    {label:"SKU-EL01852: unidad y precio incoherentes", value:6, reason:"Un sensor de oxígeno valuado en $27,776 por “Galón” — un sensor no se mide en galones; sugiere error de captura de precio o de unidad.", tag:"warn"},
+  ];
+
+  function renderChart(containerId, data){
+    const el = document.getElementById(containerId);
+    const max = Math.max(...data.map(d => d.value));
+    el.innerHTML = data.map(d => {
+      const pct = Math.max(4, Math.round((d.value / max) * 100));
+      return `<div class="bar-row">
+        <div class="rlabel" title="${d.label}">${d.label}</div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+        <div class="rvalue tab">${d.value}</div>
+        <div class="tooltip">${d.reason}</div>
+      </div>`;
+    }).join("");
+  }
+
+  function renderTable(bodyId, data){
+    const el = document.getElementById(bodyId);
+    el.innerHTML = data.map(d => {
+      const badge = d.tag === "crit"
+        ? `<span class="badge crit">Colisión</span>`
+        : `<span class="badge warn">Desviación</span>`;
+      return `<tr>
+        <td>${d.label}</td>
+        <td>${badge}</td>
+        <td class="num">${d.value.toLocaleString('es-MX')}</td>
+        <td class="reason">${d.reason}</td>
+      </tr>`;
+    }).join("");
+  }
+
+  renderChart("chart-catalogo", catalogo);
+  renderTable("tabla-catalogo", catalogo);
+  renderChart("chart-inventario", inventario);
+  renderTable("tabla-inventario", inventario);
+})();
+</script>
